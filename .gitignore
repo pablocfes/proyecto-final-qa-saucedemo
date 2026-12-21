@@ -1,0 +1,13 @@
+# Dependencias de Node.js (evita subir los módulos de Playwright)
+node_modules/
+04_Playwright/node_modules/
+
+# Resultados temporales y trazas pesadas de Playwright
+test-results/
+blob-report/
+playwright/.cache/
+
+# Archivos temporales del sistema y editor
+.DS_Store
+Thumbs.db
+*.log

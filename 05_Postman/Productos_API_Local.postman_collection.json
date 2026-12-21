@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "API Local Productos - QA ESEIT",
+    "description": "Colección CRUD automatizada sobre http://127.0.0.1:3035/productos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:3035" },
+    { "key": "productoId", "value": "" },
+    { "key": "nombreCreado", "value": "Lapicero Gel" },
+    { "key": "precioCreado", "value": "3500" },
+    { "key": "nombreActualizado", "value": "Lapicero Gel Pro" },
+    { "key": "precioActualizado", "value": "4200" }
+  ],
+  "item": [
+    {
+      "name": "01 - GET /productos (Listar)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code es 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Tiempo de respuesta < 500 ms (API local)', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(500);",
+              "});",
+              "pm.test('La respuesta es un arreglo de productos con estructura válida', function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.be.an('array').that.is.not.empty;",
+              "    pm.expect(data[0]).to.have.all.keys('id', 'nombre', 'precio');",
+              "    pm.expect(data[0].id).to.be.a('number');",
+              "    pm.expect(data[0].nombre).to.be.a('string').and.not.empty;",
+              "    pm.expect(data[0].precio).to.be.a('number').and.above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/productos"
+      }
+    },
+    {
+      "name": "02 - POST /productos (Crear)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code es 201', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Tiempo de respuesta < 500 ms (API local)', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(500);",
+              "});",
+              "pm.test('El producto creado tiene ID y conserva nombre y precio', function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.all.keys('id', 'nombre', 'precio');",
+              "    pm.expect(data.id).to.be.a('number');",
+              "    pm.expect(data.nombre).to.eql(pm.collectionVariables.get('nombreCreado'));",
+              "    pm.expect(data.precio).to.eql(Number(pm.collectionVariables.get('precioCreado')));",
+              "    pm.collectionVariables.set('productoId', data.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"{{nombreCreado}}\",\n  \"precio\": {{precioCreado}}\n}"
+        },
+        "url": "{{baseUrl}}/productos"
+      }
+    },
+    {
+      "name": "03 - GET /productos/{id} (Consultar creado)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code es 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Tiempo de respuesta < 500 ms (API local)', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(500);",
+              "});",
+              "pm.test('ID y campos coinciden con el producto creado', function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.id).to.eql(Number(pm.collectionVariables.get('productoId')));",
+              "    pm.expect(data.nombre).to.eql(pm.collectionVariables.get('nombreCreado'));",
+              "    pm.expect(data.precio).to.eql(Number(pm.collectionVariables.get('precioCreado')));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/productos/{{productoId}}"
+      }
+    },
+    {
+      "name": "04 - PUT /productos/{id} (Actualizar)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code es 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Tiempo de respuesta < 500 ms (API local)', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(500);",
+              "});",
+              "pm.test('Cambian los datos y se conserva el ID', function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.id).to.eql(Number(pm.collectionVariables.get('productoId')));",
+              "    pm.expect(data.nombre).to.eql(pm.collectionVariables.get('nombreActualizado'));",
+              "    pm.expect(data.precio).to.eql(Number(pm.collectionVariables.get('precioActualizado')));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"{{nombreActualizado}}\",\n  \"precio\": {{precioActualizado}}\n}"
+        },
+        "url": "{{baseUrl}}/productos/{{productoId}}"
+      }
+    },
+    {
+      "name": "05 - DELETE /productos/{id} (Eliminar)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code es 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Tiempo de respuesta < 500 ms (API local)', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(500);",
+              "});",
+              "pm.test('El campo eliminado contiene el ID enviado', function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property('eliminado');",
+              "    pm.expect(Number(data.eliminado)).to.eql(Number(pm.collectionVariables.get('productoId')));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/productos/{{productoId}}"
+      }
+    }
+  ]
+}
